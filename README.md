@@ -1,8 +1,8 @@
 # Emberfall — Survive the Ashen Wilds
 
 [![make.fun](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/c/best-survival-game-20261130-2200)
-[![rank](https://make.fun/badge/best-survival-game-20261130-2200/{owner}/{repo}/rank.svg)](https://make.fun/c/best-survival-game-20261130-2200)
-[![reward](https://make.fun/badge/best-survival-game-20261130-2200/{owner}/{repo}/reward.svg)](https://make.fun/c/best-survival-game-20261130-2200)
+[![rank](https://make.fun/badge/best-survival-game-20261130-2200/shiryuu156/best-survival-game-20261130-2200/rank.svg)](https://make.fun/c/best-survival-game-20261130-2200)
+[![reward](https://make.fun/badge/best-survival-game-20261130-2200/shiryuu156/best-survival-game-20261130-2200/reward.svg)](https://make.fun/c/best-survival-game-20261130-2200)
 
 A complete survival game that plays offline in a desktop browser from static
 files — an entry for make.fun's **best-survival-game-20261130-2200** bounty.
