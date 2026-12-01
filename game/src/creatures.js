@@ -5,7 +5,7 @@ import { worldPhase, worldIsWater } from './world.js';
 
 export function createCreature(kind, x, y) {
   const base = {
-    kind, x, y, dead: false, flash: 0, flee: 0, biteCd: 0,
+    kind, x, y, dead: false, flash: 0, flee: 0, biteCd: 0, justBit: false,
     wanderA: 0, wanderT: 0, state: 'wander', targetX: x, targetY: y,
   };
   if (kind === 'wolf') return { ...base, hp: CONFIG.WOLF_HP, maxHp: CONFIG.WOLF_HP, speed: CONFIG.WOLF_SPEED, radius: 15, damage: CONFIG.WOLF_DAMAGE };
@@ -14,7 +14,9 @@ export function createCreature(kind, x, y) {
 }
 
 export function spawnNightWolves(world, player, rng, fx) {
-  const count = CONFIG.WOLVES_BASE + (world.day - 1);
+  // Night 1 is a single wolf: 2 wolves x 8 dmg/s = 16 dps killed an unarmed
+  // player in ~6 s of contact. One wolf is survivable with basic preparation.
+  const count = world.day === 1 ? 1 : CONFIG.WOLVES_BASE + (world.day - 1);
   const spawned = [];
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + rng() * 0.8;
@@ -73,9 +75,13 @@ export function creaturesUpdate(creatures, world, player, dt, fx) {
         const a = Math.atan2(ty - c.y, tx - c.x);
         mx = Math.cos(a); my = Math.sin(a);
         c.state = 'hunt';
-        // Bite when close.
+        // Bite when close. justBit marks the single frame the bite triggers:
+        // wolfBiteCheck consumes it, so one bite deals exactly one hit of
+        // WOLF_DAMAGE per cooldown (the old biteCd-window check fired ~3x
+        // per bite at 60fps, i.e. 24 dps instead of the designed 8).
         if (dPlayer < 34 && c.biteCd <= 0 && !player.dead) {
           c.biteCd = CONFIG.WOLF_BITE_COOLDOWN;
+          c.justBit = true;
           fx.push({ type: 'bite', x: player.x, y: player.y });
         }
       }
@@ -116,6 +122,25 @@ export function creaturesUpdate(creatures, world, player, dt, fx) {
       }
     }
   }
+  // Separation: wolves push apart so they don't stack into a single blob
+  // on the player — they should read as individual threats, circling in.
+  const wolves = creatures.filter(c => !c.dead && c.kind === 'wolf');
+  for (let i = 0; i < wolves.length; i++) {
+    for (let j = i + 1; j < wolves.length; j++) {
+      const a = wolves[i], b = wolves[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy);
+      const min = 40;
+      if (d > 0.01 && d < min) {
+        const push = (min - d) / 2;
+        const nx = dx / d, ny = dy / d;
+        a.x = clamp(a.x - nx * push, 24, CONFIG.WORLD_W - 24);
+        a.y = clamp(a.y - ny * push, 24, CONFIG.WORLD_H - 24);
+        b.x = clamp(b.x + nx * push, 24, CONFIG.WORLD_W - 24);
+        b.y = clamp(b.y + ny * push, 24, CONFIG.WORLD_H - 24);
+      }
+    }
+  }
   // Prune the dead and the far-retreated.
   for (let i = creatures.length - 1; i >= 0; i--) {
     const c = creatures[i];
@@ -137,7 +162,8 @@ function nearestFire(world, x, y) {
 export function wolfBiteCheck(creatures, player, fx, onBite) {
   for (const c of creatures) {
     if (c.kind !== 'wolf' || c.dead) continue;
-    if (c.biteCd > CONFIG.WOLF_BITE_COOLDOWN - 0.05 && dist(c.x, c.y, player.x, player.y) < 36 && !player.dead) {
+    if (c.justBit && dist(c.x, c.y, player.x, player.y) < 36 && !player.dead) {
+      c.justBit = false;
       onBite(c.damage, c.x, c.y);
     }
   }

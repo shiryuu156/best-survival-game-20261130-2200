@@ -49,7 +49,7 @@ export function applyShot(game, shot) {
     placePlayerAtClearing(game, at.x, at.y);
     world.structures.push({ kind: 'campfire', x: spot.x - 90, y: spot.y - 40, lit: true, flame: 1.2 });
     game.creatures.push(createCreature('rabbit', spot.x + 180, spot.y + 120));
-    game.toast = 'Day 1 — Gather wood & stone, raise a campfire before dark';
+    game.toast = 'Gather wood & stone, raise a campfire before dark';
     game.toastT = 99;
   } else if (shot === 'night') {
     world.timeOfDay = 0.82; world.day = 2; world.raining = false;
@@ -66,7 +66,7 @@ export function applyShot(game, shot) {
     const w2 = createCreature('wolf', cx + 300, cy + 140); w2.state = 'hunt';
     const w3 = createCreature('wolf', cx - 260, cy + 180); w3.state = 'hunt';
     game.creatures.push(w1, w2, w3);
-    game.toast = 'Night 2 — Wolves hunt in the dark. Stay by the fire!';
+    game.toast = 'Wolves hunt in the dark. Stay by the fire!';
     game.toastT = 99;
   } else if (shot === 'craft') {
     world.timeOfDay = 0.45; world.day = 2; world.raining = false;
@@ -81,7 +81,7 @@ export function applyShot(game, shot) {
     placePlayerAtClearing(game, cx + 50, cy + 60);
     game.creatures.push(createCreature('deer', cx + 220, cy - 120));
     game.creatures.push(createCreature('rabbit', cx - 200, cy + 140));
-    game.toast = 'Day 2 — Craft, cook and fortify before nightfall';
+    game.toast = 'Craft, cook and fortify before nightfall';
     game.toastT = 99;
   } else if (shot === 'storm') {
     // Dusk, not full day: wolves hunt (they retreat in daylight) and the low
@@ -108,7 +108,7 @@ export function applyShot(game, shot) {
       player.swing = CONFIG.SWING_TIME * 0.5;
       player.swingAngle = Math.atan2(tree.y - player.y, tree.x - player.x);
     }
-    game.toast = 'Day 3 — A storm rolls in. Keep gathering, keep the fire alive';
+    game.toast = 'A storm rolls in. Keep gathering, keep the fire alive';
     game.toastT = 99;
   }
   // Keep the camera inside the world.

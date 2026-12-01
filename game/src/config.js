@@ -72,7 +72,7 @@ export const ITEM_DEFS = {
   fiber:  { name: 'Fiber',  color: '#c9b458', icon: '🌾' },
   berry:  { name: 'Berry',  color: '#c94f6d', icon: '🫐' },
   meat:   { name: 'Raw Meat', color: '#d97b6c', icon: '🥩' },
-  cooked: { name: 'Cooked Meat', color: '#e8a34c', icon: '🍖' },
+  cooked: { name: 'Cooked', color: '#e8a34c', icon: '🍖' }, // short name: 'Cooked Meat' overflowed the 64px hotbar slot
 };
 
 export const RECIPES = [

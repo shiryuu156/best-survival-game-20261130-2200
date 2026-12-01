@@ -75,7 +75,7 @@ function update(dt) {
   worldAdvanceTime(world, dt);
   const phase = worldPhase(world).name;
   if (world.day !== prevDay) {
-    setToast('Day ' + world.day + ' — the wilds grow hungrier…', 4);
+    setToast('The wilds grow hungrier…', 4);
     game.audio.play('day');
     game.nightSpawned = false;
   }
@@ -103,6 +103,14 @@ function update(dt) {
     playerHurt(player, dmg, fx, fy, game.fx);
     game.audio.play('hurt');
   });
+  // Wolf bites kill via playerHurt(), which sets player.dead but emits no
+  // 'died' event (playerUpdate() early-returns once dead, so its starve/freeze
+  // path never runs again). Without this check the game soft-locks: HP 0,
+  // state stays 'playing', R does nothing. Any death while playing ends the game.
+  if (player.dead && game.state === 'playing') {
+    game.state = 'over';
+    game.audio.play('die');
+  }
   handleEvents(events);
   // FX lifetimes.
   for (let i = game.fx.length - 1; i >= 0; i--) {
